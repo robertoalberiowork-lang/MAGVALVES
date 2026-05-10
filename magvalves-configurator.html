@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magvalves Configurator — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1f3c;--navy-mid:#162d52;--navy-dark:#06121f;
+  --gold:#c87d2a;--gold-light:#e09c4d;--gold-dark:#9a5d18;
+  --white:#fff;--gray-50:#f7f6f4;--gray-100:#eeece8;--gray-200:#dedbd5;
+  --gray-400:#9e9b94;--gray-600:#5a5750;--text:#1e1d1b;
+  --green:#16a34a;--green-bg:#dcfce7;
+  --red:#dc2626;--red-bg:#fee2e2;
+  --info:#0369a1;--info-bg:#e0f2fe;
+  --radius:6px;--radius-lg:12px;
+}
+body{font-family:'Barlow',sans-serif;background:var(--gray-50);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+header{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--gold)}
+.h-logo{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+.h-logo .accent{color:var(--gold)}
+.h-logo .sub{font-size:11px;font-weight:400;color:rgba(255,255,255,.55);margin-left:14px;text-transform:none;letter-spacing:0;border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
+.h-proto{background:var(--gold);color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:3px;letter-spacing:.12em;margin-left:10px}
+.cart-btn{background:var(--gold);color:#fff;border:none;padding:8px 16px;border-radius:20px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s}
+.cart-btn:hover{background:var(--gold-dark)}
+.cart-count{background:#fff;color:var(--gold);width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+
+main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem}
+.page-title{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--navy);margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.02em}
+.page-title .accent{color:var(--gold)}
+.page-sub{font-size:13px;color:var(--gray-600);margin-bottom:1.5rem;line-height:1.4}
+
+.notice{background:#fff8e6;border-left:4px solid var(--gold);padding:.7rem 1rem;margin-bottom:1.5rem;font-size:12px;color:var(--text);border-radius:var(--radius);line-height:1.5}
+.notice strong{color:var(--navy)}
+
+.card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.step-label{display:inline-block;background:var(--navy);color:#fff;font-size:10px;font-weight:600;letter-spacing:.1em;padding:3px 9px;border-radius:10px;margin-right:8px;text-transform:uppercase}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid var(--gold);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem}
+.tile{border:2px solid var(--gray-200);border-radius:var(--radius);padding:.85rem;cursor:pointer;transition:all .15s;background:#fff;position:relative}
+.tile:hover{border-color:var(--gold);background:#fdf7ec}
+.tile.selected{border-color:var(--gold);background:linear-gradient(180deg,#fff,#fbf1dd);box-shadow:0 2px 8px rgba(200,125,42,.15)}
+.tile.selected::after{content:'✓';position:absolute;top:.4rem;right:.55rem;width:18px;height:18px;background:var(--gold);color:#fff;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tile-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--navy);text-transform:uppercase;line-height:1.15;margin-top:2px}
+.tile-desc{font-size:11px;color:var(--gray-600);margin-top:3px;line-height:1.3}
+.tile-tag{display:inline-block;background:var(--gray-50);font-size:9px;color:var(--gray-600);padding:1px 6px;border-radius:8px;letter-spacing:.04em;margin-top:.4rem;font-weight:600;text-transform:uppercase;font-family:'DM Mono',monospace}
+.tile-cv{display:inline-block;background:var(--info-bg);font-size:9px;color:var(--info);padding:1px 6px;border-radius:8px;letter-spacing:.04em;margin-top:.4rem;font-weight:600;text-transform:uppercase;font-family:'DM Mono',monospace;margin-left:4px}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.85rem}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+label{font-size:11px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}
+label .req{color:var(--red);margin-left:2px}
+select,input,textarea{font-family:inherit;font-size:14px;color:var(--text);background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);padding:9px 11px;outline:none;transition:border-color .15s;width:100%}
+input[type=number]{font-family:'DM Mono',monospace;font-weight:500}
+select:focus,input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,125,42,.12)}
+
+.btn{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:none;border-radius:var(--radius);padding:11px 22px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-dark)}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{background:var(--gold-dark)}
+.btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--gray-200)}
+.btn-ghost:hover{border-color:var(--navy)}
+
+.code-box{background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:#fff;border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-top:1rem;border:2px solid var(--gold);position:relative;overflow:hidden}
+.code-box::before{content:'';position:absolute;top:0;left:0;width:6px;height:100%;background:var(--gold)}
+.code-label{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.code-value{font-family:'DM Mono',monospace;font-size:22px;font-weight:600;letter-spacing:.04em;color:#fff;word-break:break-all;margin-bottom:.5rem}
+.code-meta{font-size:11px;color:rgba(255,255,255,.7);font-family:'DM Mono',monospace}
+.code-actions{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+
+.specs-summary{background:rgba(255,255,255,.08);border-radius:var(--radius);padding:.75rem 1rem;margin-top:.75rem;color:rgba(255,255,255,.85)}
+.specs-summary h4{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.4rem}
+.specs-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-size:12px}
+.specs-list span{color:rgba(255,255,255,.6)}
+.specs-list strong{color:#fff;font-weight:600;margin-left:4px}
+
+/* CV Calculator */
+.cv-panel{background:#fff;border:2px solid var(--info);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-top:1rem}
+.cv-panel-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--info);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.85rem;display:flex;align-items:center;gap:8px}
+.cv-result{background:linear-gradient(135deg,var(--info),#0284c7);color:#fff;border-radius:var(--radius);padding:.85rem 1.1rem;margin-top:.85rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem 1rem}
+.cv-result-item .lbl{font-size:10px;color:rgba(255,255,255,.7);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.cv-result-item .val{font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:#fff}
+.cv-result-item .unit{font-size:10px;color:rgba(255,255,255,.7);margin-left:3px;font-weight:400}
+.cv-warning{background:#fef3c7;color:#854d0e;border-left:3px solid #ca8a04;padding:.4rem .7rem;margin-top:.6rem;font-size:11px;border-radius:3px}
+.cv-ok{background:var(--green-bg);color:#166534;border-left:3px solid var(--green);padding:.4rem .7rem;margin-top:.6rem;font-size:11px;border-radius:3px}
+
+/* Actuator integration panel */
+.act-panel{background:#fdf7ec;border:2px dashed var(--gold);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-top:1rem}
+.act-panel-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--gold-dark);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem}
+.act-rec{background:#fff;border:1px solid var(--gold);border-radius:var(--radius);padding:.7rem 1rem;font-size:13px;line-height:1.5}
+.act-rec strong{color:var(--navy);font-weight:600}
+.act-rec .code{font-family:'DM Mono',monospace;font-size:12px;background:var(--navy);color:#fff;padding:2px 7px;border-radius:3px;display:inline-block;margin-top:4px}
+
+/* Cart drawer */
+.cart-drawer{position:fixed;top:0;right:-100%;width:100%;max-width:440px;height:100vh;background:#fff;border-left:3px solid var(--gold);box-shadow:-4px 0 24px rgba(0,0,0,.12);transition:right .25s ease;z-index:200;display:flex;flex-direction:column}
+.cart-drawer.open{right:0}
+.cart-header{background:var(--navy);color:#fff;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--gold)}
+.cart-header h2{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cart-close{background:none;border:none;color:#fff;cursor:pointer;font-size:24px;line-height:1}
+.cart-body{flex:1;overflow-y:auto;padding:1rem 1.25rem}
+.cart-item{border:1px solid var(--gray-200);border-radius:var(--radius);padding:.75rem;margin-bottom:.5rem;position:relative}
+.cart-item-code{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--navy);word-break:break-all;margin-bottom:4px}
+.cart-item-meta{font-size:11px;color:var(--gray-600);line-height:1.3}
+.cart-item-extras{font-size:10px;color:var(--gold-dark);background:var(--gold-light);background:rgba(200,125,42,.12);padding:3px 6px;border-radius:3px;display:inline-block;margin-top:4px;font-family:'DM Mono',monospace;font-weight:600}
+.cart-item-remove{position:absolute;top:.5rem;right:.5rem;background:none;border:none;color:var(--gray-400);cursor:pointer;font-size:18px;line-height:1;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cart-item-remove:hover{color:var(--red);background:#fff0f0}
+.cart-empty{text-align:center;color:var(--gray-400);padding:3rem 1rem;font-size:13px}
+.cart-footer{border-top:1px solid var(--gray-200);padding:1rem 1.25rem;background:var(--gray-50)}
+.cart-footer label{font-size:10px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}
+.cart-footer input,.cart-footer textarea{font-size:13px;padding:7px 9px;margin-top:3px}
+.cart-footer textarea{font-family:inherit;border:1px solid var(--gray-200);border-radius:var(--radius);width:100%;resize:vertical;min-height:50px;outline:none}
+.cart-footer textarea:focus{border-color:var(--gold)}
+.cart-actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150;display:none}
+.overlay.active{display:block}
+
+@media (max-width:640px){
+  main{padding:1rem .75rem}
+  .page-title{font-size:22px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .h-logo .sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-logo">
+    MAGVALVES<span class="accent">.</span>
+    <span class="sub">Configurator</span>
+    <span class="h-proto">PROTOTYPE</span>
+  </div>
+  <div style="display:flex;gap:.6rem;align-items:center">
+    <a href="mgv-control-loop.html" style="color:#fff;background:rgba(200,125,42,.25);border:1px solid var(--gold);text-decoration:none;font-size:11px;font-weight:600;padding:7px 13px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;display:flex;align-items:center;gap:5px">⚙ Control Loop Module →</a>
+    <button class="cart-btn" onclick="openCart()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Valve <span class="accent">Configurator</span></h1>
+  <p class="page-sub">Complete Magvalves product range. Configure, size, generate code &amp; documentation. From inquiry to offer in seconds.</p>
+
+  <div class="notice">
+    ⓘ <strong>Demo prototype.</strong> Built on public Magvalves product range to demonstrate configurator capability. Real production version would link to Magvalves' actual product database, pricing engine, and ERP. Calculations follow ISA-75.01 standard.
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="step-label">Step 1</span>Family</div>
+    <div class="grid" id="familyGrid"></div>
+  </div>
+
+  <div class="card" id="configCard" style="display:none">
+    <div class="card-title"><span class="step-label">Step 2</span><span id="configTitle">Configure</span></div>
+    <div class="form-grid" id="configForm"></div>
+
+    <div id="cvPanel" style="display:none"></div>
+
+    <div id="actPanel" style="display:none"></div>
+
+    <div class="code-box" id="codeBox" style="display:none">
+      <div class="code-label">Generated code · Magvalves internal reference</div>
+      <div class="code-value" id="codeValue">—</div>
+      <div class="code-meta" id="codeMeta">—</div>
+      <div class="specs-summary" id="specsSummary"></div>
+      <div class="code-actions">
+        <button class="btn btn-gold" onclick="addToCart()">+ Add to Cart</button>
+        <button class="btn btn-ghost" onclick="generateDrawing()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)">📐 Drawing</button>
+        <button class="btn btn-ghost" onclick="generateOffer()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)">📄 Offer</button>
+        <button class="btn btn-ghost" onclick="generateITP()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)">✅ ITP</button>
+        <button class="btn btn-ghost" onclick="copyCode()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)">📋 Copy</button>
+        <button class="btn btn-ghost" onclick="resetConfig()" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)">↻ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:11px;color:var(--gray-400);margin-top:2rem;padding:1rem 0;border-top:1px solid var(--gray-200);font-family:'DM Mono',monospace">
+    MAGVALVES SRL · info@magvalves.it · +39 02 99266500 · Vittuone (MI)
+  </div>
+</main>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h2>Configuration Cart</h2>
+    <button class="cart-close" onclick="closeCart()">×</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-footer">
+    <h4 style="font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-600);margin-bottom:.5rem">Your details</h4>
+    <div class="form-grid" style="gap:.6rem">
+      <div class="fg"><label>Your name <span class="req">*</span></label><input type="text" id="reqName" placeholder="John Smith"></div>
+      <div class="fg"><label>Company</label><input type="text" id="reqCompany" placeholder="ACME Engineering"></div>
+      <div class="fg full"><label>Email <span class="req">*</span></label><input type="email" id="reqEmail" placeholder="you@company.com"></div>
+      <div class="fg full"><label>Project / Notes</label><textarea id="reqNotes" placeholder="Project name, end user, urgency, special requirements..."></textarea></div>
+    </div>
+    <div class="cart-actions">
+      <button class="btn btn-gold" onclick="submitRequest()">📧 Send Request</button>
+      <button class="btn btn-ghost" onclick="downloadExcel()">⬇ Download Excel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ============ FAMILIES (9 - Magvalves complete range) ============
+const FAMILIES = [
+  { code:'BV',  name:'Ball Valves',     desc:'Floating, trunnion, split body', tag:'API 6D / 608', deep:true },
+  { code:'BFV', name:'Butterfly Valves',desc:'Centerline, double-eccentric, triple-offset', tag:'API 609 · with CV', deep:true, cv:true },
+  { code:'CTV', name:'Control Valves',  desc:'Globe, cage, anti-cavitation',   tag:'IEC 60534 · CV calc', deep:true, cv:true },
+  { code:'AV',  name:'Actuated Valves', desc:'BV / BFV + R&P actuator + accessories', tag:'Auto-sizing', deep:true, act:true },
+  { code:'GV',  name:'Gate Valves',     desc:'Forged & cast, OS&Y, rising stem', tag:'API 600 / 602' },
+  { code:'GBV', name:'Globe Valves',    desc:'Forged & cast, T-pattern',         tag:'BS 1873 · API 602' },
+  { code:'CKV', name:'Check Valves',    desc:'Swing, lift, dual-plate',          tag:'API 6D · BS 1868' },
+  { code:'FLT', name:'Filters',         desc:'Y-strainer, basket, T-type',       tag:'ASME B16.34' },
+  { code:'SG',  name:'Sight Glasses',   desc:'Flow indicators, full view',       tag:'PED 2014/68' },
+];
+
+// ============ COMMON SCHEMAS ============
+const COMMON = {
+  dn: { label:'Nominal Diameter', options:[
+    {v:'015',l:'DN15 (1/2")'},{v:'020',l:'DN20 (3/4")'},{v:'025',l:'DN25 (1")'},
+    {v:'040',l:'DN40 (1.5")'},{v:'050',l:'DN50 (2")'},{v:'080',l:'DN80 (3")'},
+    {v:'100',l:'DN100 (4")'},{v:'150',l:'DN150 (6")'},{v:'200',l:'DN200 (8")'},
+    {v:'250',l:'DN250 (10")'},{v:'300',l:'DN300 (12")'},{v:'400',l:'DN400 (16")'},
+    {v:'500',l:'DN500 (20")'},{v:'600',l:'DN600 (24")'},{v:'750',l:'DN750 (30")'},
+    {v:'900',l:'DN900 (36")'}
+  ]},
+  cl: { label:'Pressure Class', options:[
+    {v:'150',l:'ANSI 150 / PN20'},{v:'300',l:'ANSI 300 / PN50'},
+    {v:'600',l:'ANSI 600 / PN100'},{v:'900',l:'ANSI 900 / PN150'},
+    {v:'1500',l:'ANSI 1500 / PN250'},{v:'2500',l:'ANSI 2500 / PN420'}
+  ]},
+  body: { label:'Body Material', options:[
+    {v:'A105',l:'A105N · carbon steel'},
+    {v:'LF2', l:'LF2 · low-temp -46°C'},
+    {v:'WCB', l:'WCB · cast carbon'},
+    {v:'WC6', l:'WC6 · 1.25Cr-Mo'},
+    {v:'WC9', l:'WC9 · 2.25Cr-Mo'},
+    {v:'F304',l:'F304 / 304L'},
+    {v:'F316',l:'F316 / 316L'},
+    {v:'F51', l:'F51 · Duplex 2205'},
+    {v:'F55', l:'F55 · Super Duplex 2507'},
+    {v:'INC', l:'Inconel 625/825'}
+  ]},
+  ends: { label:'End Connections', options:[
+    {v:'RF', l:'Flanged RF'},{v:'RTJ',l:'Flanged RTJ'},
+    {v:'BW', l:'Butt Weld'},{v:'SW', l:'Socket Weld'},
+    {v:'NPT',l:'Threaded NPT'},{v:'HUB',l:'Grayloc / Hub'}
+  ]},
+  fire: { label:'Fire Safe', options:[{v:'00',l:'Standard'},{v:'FS',l:'API 6FA'},{v:'FSAB',l:'API 607 (soft seat)'}]},
+  nace: { label:'Sour Service', options:[{v:'00',l:'Not required'},{v:'NACE',l:'NACE MR0175'}]},
+};
+
+// ============ FAMILY-SPECIFIC SCHEMAS ============
+const FAMILY_SCHEMAS = {
+  BV: ['type','dn','cl','body','trim','seat','ends','std','fire','nace','oper'],
+  BFV:['type','dn','cl','body','disc','seat','ends','operBfv','fire'],
+  CTV:['ctvType','dn','cl','body','trim_ctv','char','ends','rating','oper','accuator_int'],
+  AV: ['hostType','dn','cl','body','seat','ends','actAction','actSF','airPressure','torqueMode'],
+  GV: ['gvType','dn','cl','body','trim','ends','fire','nace'],
+  GBV:['gbType','dn','cl','body','trim','ends','fire','nace'],
+  CKV:['ckType','dn','cl','body','ends'],
+  FLT:['fltType','dn','cl','body','mesh','ends'],
+  SG: ['sgType','dn','cl','body','ends','glass'],
+};
+
+const EXTRA_SCHEMA = {
+  // BV-specific
+  type: { label:'Ball Valve Type', options:[
+    {v:'FB-2P',l:'Floating · 2-piece'},
+    {v:'FB-3P',l:'Floating · 3-piece'},
+    {v:'TR-SE',l:'Trunnion · Side Entry'},
+    {v:'TR-TE',l:'Trunnion · Top Entry'},
+    {v:'TR-SB',l:'Trunnion · Split Body'},
+    {v:'MDBB', l:'Modular DBB'}
+  ]},
+  trim: { label:'Trim · Ball/Stem', options:[
+    {v:'13Cr',l:'13Cr standard'},{v:'F316',l:'316SS'},
+    {v:'F316NF',l:'316SS Nitrided'},{v:'F51',l:'Duplex'},
+    {v:'CrCa',l:'Cr-Carbide HVOF'},{v:'TUNG',l:'Tungsten Carbide'}
+  ]},
+  seat: { label:'Seat Material', options:[
+    {v:'PTFE', l:'PTFE virgin'},{v:'RPTFE',l:'RPTFE 15% glass'},
+    {v:'PEEK', l:'PEEK'},{v:'DEVL', l:'Devlon'},
+    {v:'MS',   l:'Metal Seat (HVOF)'},{v:'MS-FS',l:'Metal Seat + Fire Safe'}
+  ]},
+  std: { label:'Standard', options:[
+    {v:'API6D',l:'API 6D'},{v:'API608',l:'API 608'},
+    {v:'BS5351',l:'BS 5351'},{v:'ISO17292',l:'ISO 17292'}
+  ]},
+  oper: { label:'Operation', options:[
+    {v:'LEV',l:'Lever (manual)'},{v:'GO',l:'Gear Operator'},
+    {v:'PNE',l:'Pneumatic actuator'},{v:'EL',l:'Electric actuator'},
+    {v:'HYD',l:'Hydraulic actuator'}
+  ]},
+
+  // BFV-specific
+  disc: { label:'Disc Material', options:[
+    {v:'CF8M',l:'CF8M (316SS)'},
+    {v:'F51', l:'Duplex 2205'},
+    {v:'INC', l:'Inconel 625'},
+    {v:'AL-BR',l:'Aluminium Bronze'},
+    {v:'ENC', l:'Encapsulated EPDM/NBR'}
+  ]},
+  operBfv: { label:'Operation', options:[
+    {v:'WL',  l:'Wafer Lever'},
+    {v:'LG',  l:'Lug + Gear'},
+    {v:'PNE', l:'Pneumatic actuator'},
+    {v:'EL',  l:'Electric actuator'}
+  ]},
+
+  // CTV-specific
+  ctvType: { label:'Control Valve Type', options:[
+    {v:'GLB',  l:'Globe single-port'},
+    {v:'CGE',  l:'Cage-guided'},
+    {v:'AC',   l:'Anti-cavitation'},
+    {v:'AN',   l:'Anti-noise (multi-stage)'},
+    {v:'3W',   l:'3-way (mixing/diverting)'},
+    {v:'BFC',  l:'Butterfly Control (high-perf)'}
+  ]},
+  trim_ctv: { label:'Trim · Plug', options:[
+    {v:'13Cr', l:'13Cr standard'},
+    {v:'F316', l:'316SS hardfaced'},
+    {v:'STL',  l:'Stellite 6 hardfaced'},
+    {v:'CrCa', l:'Cr-Carbide HVOF'},
+    {v:'TUNG', l:'Tungsten Carbide'}
+  ]},
+  char: { label:'Flow Characteristic', options:[
+    {v:'EQ', l:'Equal Percentage'},
+    {v:'LIN',l:'Linear'},
+    {v:'QO', l:'Quick Opening'},
+    {v:'MOD',l:'Modified Parabolic'}
+  ]},
+  rating: { label:'Trim Rating', options:[
+    {v:'STD', l:'Standard'},
+    {v:'TIGHT',l:'ANSI Class IV'},
+    {v:'METAL',l:'ANSI Class V'},
+    {v:'BUBBLE',l:'ANSI Class VI (soft seat)'}
+  ]},
+  accuator_int: { label:'Actuator Pre-selection', options:[
+    {v:'PN-DA', l:'Pneumatic · Diaphragm'},
+    {v:'PN-PIS',l:'Pneumatic · Piston'},
+    {v:'EL',    l:'Electric'},
+    {v:'HYD',   l:'Hydraulic'},
+    {v:'NONE',  l:'Without actuator'}
+  ]},
+
+  // AV-specific (actuated valves - host valve + actuator)
+  hostType: { label:'Host Valve', options:[
+    {v:'BV-FB', l:'Ball Valve · Floating'},
+    {v:'BV-TR', l:'Ball Valve · Trunnion'},
+    {v:'BFV-CL',l:'Butterfly · Centerline'},
+    {v:'BFV-DE',l:'Butterfly · Double Eccentric'},
+    {v:'BFV-TO',l:'Butterfly · Triple Offset'}
+  ]},
+  actAction: { label:'Actuator Action', options:[
+    {v:'DA', l:'Double Acting (DA)'},
+    {v:'SR', l:'Spring Return (SR · Fail-safe)'}
+  ]},
+  actSF: { label:'Safety Factor', options:[
+    {v:'1.25',l:'1.25× (light service)'},
+    {v:'1.5', l:'1.5× (standard)'},
+    {v:'2',   l:'2.0× (severe / dirty)'},
+    {v:'2.5', l:'2.5× (critical / SIL)'}
+  ]},
+
+airPressure: { label:'Air Supply Pressure', options:[
+    {v:'3',l:'3 bar'},{v:'4',l:'4 bar'},{v:'5',l:'5 bar (standard)'},
+    {v:'5.5',l:'5.5 bar'},{v:'6',l:'6 bar'},{v:'7',l:'7 bar'},{v:'8',l:'8 bar'}
+  ]},
+  torqueMode: { label:'Torque Input Mode', options:[
+    {v:'EST',l:'Estimate from valve type + size'},
+    {v:'MANUAL',l:'Manual input (BTO / RTO / ETO / BTC)'}
+  ]},
+
+  // GV / GBV-specific
+  gvType: { label:'Gate Valve Type', options:[
+    {v:'WG-OS',l:'Wedge · OS&Y rising'},
+    {v:'PG',  l:'Parallel slide'},
+    {v:'KG',  l:'Knife Gate'},
+    {v:'DBB', l:'Double Block & Bleed'}
+  ]},
+  gbType: { label:'Globe Valve Type', options:[
+    {v:'TPAT',l:'T-pattern (standard)'},
+    {v:'YPAT',l:'Y-pattern (low-loss)'},
+    {v:'ANG', l:'Angle'},
+    {v:'BLW', l:'Bellows-sealed'}
+  ]},
+
+  // CKV-specific
+  ckType: { label:'Check Valve Type', options:[
+    {v:'SW',  l:'Swing · forged'},
+    {v:'LFT', l:'Lift · piston'},
+    {v:'DP',  l:'Dual-plate · wafer'},
+    {v:'NRV', l:'Non-return · in-line'}
+  ]},
+
+  // FLT-specific
+  fltType: { label:'Filter Type', options:[
+    {v:'Y-FUSE',l:'Y-strainer (cast)'},
+    {v:'Y-FORG',l:'Y-strainer (forged)'},
+    {v:'BSK',   l:'Basket-type'},
+    {v:'T-T',   l:'T-type strainer'}
+  ]},
+  mesh: { label:'Mesh Size', options:[
+    {v:'40', l:'40 mesh (~420 µm)'},
+    {v:'60', l:'60 mesh (~250 µm)'},
+    {v:'100',l:'100 mesh (~150 µm)'},
+    {v:'200',l:'200 mesh (~75 µm)'},
+    {v:'500',l:'500 mesh (~25 µm)'}
+  ]},
+
+  // SG-specific
+  sgType: { label:'Sight Glass Type', options:[
+    {v:'FLOW', l:'Flow indicator with rotor'},
+    {v:'FULL', l:'Full-view tubular'},
+    {v:'WIN',  l:'Window-type bullseye'}
+  ]},
+  glass: { label:'Glass Material', options:[
+    {v:'BORO',l:'Borosilicate (T ≤ 280°C)'},
+    {v:'TEMP',l:'Tempered soda-lime'},
+    {v:'QTZ', l:'Quartz (T ≤ 600°C)'}
+  ]},
+};
+
+// Merged schema lookup
+function getField(id) {
+  return COMMON[id] || EXTRA_SCHEMA[id];
+}
+
+// ============ ACTUATOR DATABASE (R&P, torque @ 5 bar) ============
+const ACTUATOR_SIZES = [
+  { m:'AT051U',  da:11,    sr:5    },{ m:'AT063U',  da:21,    sr:8    },
+  { m:'AT075U',  da:38,    sr:14   },{ m:'AT083U',  da:55,    sr:20   },
+  { m:'AT092U',  da:80,    sr:30   },{ m:'AT101U',  da:120,   sr:45   },
+  { m:'AT115U',  da:175,   sr:65   },{ m:'AT125U',  da:255,   sr:95   },
+  { m:'AT145U',  da:380,   sr:140  },{ m:'AT160U',  da:560,   sr:210  },
+  { m:'AT180U',  da:830,   sr:310  },{ m:'AT200U',  da:1230,  sr:460  },
+  { m:'AT225U',  da:1820,  sr:680  },{ m:'AT260U',  da:2700,  sr:1010 },
+  { m:'AT300U',  da:4000,  sr:1500 },{ m:'AT350U',  da:5950,  sr:2230 },
+  { m:'AT500U',  da:11800, sr:4420 },{ m:'AT700U',  da:23200, sr:8700 },
+  { m:'AT1001U', da:32500, sr:12190}
+];
+
+// Estimated valve torques (BTO breakaway, Nm) for actuator sizing
+// indicative: real values come from manufacturer's torque tables
+function estimateValveTorque(hostType, dn_mm, cl) {
+  // base torque scales ~ DN^2.4, with class factor and valve type factor
+  const dn = parseInt(dn_mm);
+  const clFactor = { 150:1.0, 300:1.4, 600:1.9, 900:2.4, 1500:3.0, 2500:3.8 }[cl] || 1.5;
+  const typeFactor = {
+    'BV-FB': 0.8, 'BV-TR': 1.2,
+    'BFV-CL': 0.55, 'BFV-DE': 0.7, 'BFV-TO': 0.9
+  }[hostType] || 1.0;
+  const base = 0.012 * Math.pow(dn, 2.35) * typeFactor * clFactor;
+  return Math.round(base);
+}
+
+// ============ CV CALCULATIONS (ISA-75.01 simplified) ============
+// For liquids: Cv = Q / (Fp × √(ΔP/SG))
+// metric: Kv = Q[m³/h] × √(SG / ΔP[bar]); Cv = Kv × 1.156
+// For gas (approx, non-choked): Q[Nm³/h] = 295 × Cv × √(ΔP × P2 / (SG × T))
+// We use simplified ISA equations adequate for sizing demo
+
+function calculateCV_Liquid(params) {
+  // params: {flow_m3h, p1_bar, p2_bar, sg, temp_c, fluid}
+  const Q = params.flow_m3h;
+  const dP = params.p1_bar - params.p2_bar;
+  const SG = params.sg;
+  
+  if (Q <= 0 || dP <= 0 || SG <= 0) return null;
+  
+  // Vapor pressure check (simplified - water at temp_c)
+  const Pv = (params.fluid === 'water') 
+    ? Math.max(0, 0.006 * Math.exp(0.067 * (params.temp_c || 20)))
+    : 0.001 * (params.sg < 0.85 ? 5 : 0.5);  // rough estimates
+  
+  // Choked flow factor (FL = 0.9 typical for control globe)
+  const FL = 0.9;
+  const dPchoked = FL*FL * (params.p1_bar - 0.96 * Pv);
+  const dPsizing = Math.min(dP, dPchoked);
+  const isChoked = dP > dPchoked;
+  
+  // Kv calculation (metric)
+  const Kv = Q * Math.sqrt(SG / dPsizing);
+  const Cv = Kv * 1.156;
+  
+  return {
+    Kv: Kv,
+    Cv: Cv,
+    dPchoked: dPchoked,
+    isChoked: isChoked,
+    dPsizing: dPsizing
+  };
+}
+
+function calculateCV_Gas(params) {
+  // params: {flow_Nm3h, p1_bar, p2_bar, sg_gas, temp_c, mw}
+  const Qn = params.flow_Nm3h;
+  const P1 = params.p1_bar + 1.013;  // absolute
+  const P2 = params.p2_bar + 1.013;
+  const dP = P1 - P2;
+  const SG = params.sg_gas;
+  const T = (params.temp_c || 15) + 273.15;  // K
+  
+  if (Qn <= 0 || dP <= 0) return null;
+  
+  // Pressure ratio
+  const xT = 0.75;  // typical for globe
+  const x = dP / P1;
+  const isChoked = x >= xT;
+  const xSizing = Math.min(x, xT);
+  
+  // Y expansion factor
+  const Y = 1 - xSizing / (3 * xT);
+  
+  // Cv from ISA gas equation (rough): Cv = Qn / (417 × P1 × Y × √(x / (SG × T)))
+  const Cv = Qn / (417 * P1 * Y * Math.sqrt(xSizing / (SG * T)));
+  const Kv = Cv / 1.156;
+  
+  return {
+    Cv: Cv, Kv: Kv,
+    isChoked: isChoked,
+    Y: Y,
+    expansion: xSizing
+  };
+}
+
+// Butterfly DE Cv table (approx, % opening vs Cv at DN reference)
+// Used for sizing butterfly DE control applications
+// Format: opening % -> Cv coefficient (dimensionless multiplier × DN²/100)
+const BFV_DE_CV_CURVE = [
+  { open: 10,  factor: 0.05 },
+  { open: 20,  factor: 0.13 },
+  { open: 30,  factor: 0.27 },
+  { open: 40,  factor: 0.45 },
+  { open: 50,  factor: 0.66 },
+  { open: 60,  factor: 0.85 },
+  { open: 70,  factor: 0.95 },
+  { open: 80,  factor: 0.99 },
+  { open: 90,  factor: 1.00 }
+];
+
+function calculateBFV_DE_CV(dn_mm) {
+  // returns Cv at full open (90°) for given DN
+  const dn = parseInt(dn_mm);
+  // empirical: full-open Cv ≈ 18 × DN[mm]^1.6
+  const CvMax = 18 * Math.pow(dn / 100, 1.6) * 50;  // scaled for plausible numbers
+  return CvMax;
+}
+
+function suggestBFVOpening(CvRequired, CvMax) {
+  // Find opening % where curve gives required Cv
+  const ratio = CvRequired / CvMax;
+  for (const point of BFV_DE_CV_CURVE) {
+    if (point.factor >= ratio) return point.open;
+  }
+  return null;  // undersized
+}
+
+// ============ STATE ============
+let selectedFamily = null;
+let currentConfig = {};
+let cart = [];
+try { const stored = sessionStorage.getItem('mgv-cart'); if (stored) cart = JSON.parse(stored); } catch(e) {}
+
+// ============ RENDER FAMILIES ============
+function renderFamilies() {
+  const grid = document.getElementById('familyGrid');
+  grid.innerHTML = FAMILIES.map(f => `
+    <div class="tile" onclick="selectFamily('${f.code}')" id="fam-${f.code}">
+      <div class="tile-name">${f.name}</div>
+      <div class="tile-desc">${f.desc}</div>
+      <span class="tile-tag">${f.tag}</span>
+    </div>
+  `).join('');
+}
+
+function selectFamily(code) {
+  selectedFamily = FAMILIES.find(f => f.code === code);
+  if (!selectedFamily) return;
+
+  document.querySelectorAll('#familyGrid .tile').forEach(el => el.classList.remove('selected'));
+  document.getElementById('fam-' + code).classList.add('selected');
+
+  document.getElementById('configTitle').textContent = `Configure ${selectedFamily.name}`;
+
+  const fields = FAMILY_SCHEMAS[code] || [];
+  const form = document.getElementById('configForm');
+  form.innerHTML = fields.map(fid => {
+    const f = getField(fid);
+    if (!f) return '';
+    return `
+      <div class="fg">
+        <label>${f.label}</label>
+        <select id="cfg-${fid}" onchange="updateAll()">
+          <option value="">— Select —</option>
+          ${f.options.map(o => `<option value="${o.v}">${o.l}</option>`).join('')}
+        </select>
+      </div>`;
+  }).join('');
+
+  currentConfig = {};
+  document.getElementById('codeBox').style.display = 'none';
+  document.getElementById('cvPanel').style.display = 'none';
+  document.getElementById('actPanel').style.display = 'none';
+  document.getElementById('configCard').style.display = 'block';
+  document.getElementById('configCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  // Render CV panel for CTV / BFV-DE
+  if (code === 'CTV') renderCVPanelControl();
+  if (code === 'BFV') renderCVPanelBFV();
+}
+
+function updateAll() {
+  const fields = FAMILY_SCHEMAS[selectedFamily.code];
+  currentConfig = {};
+  let allFilled = true;
+  fields.forEach(fid => {
+    const v = document.getElementById('cfg-' + fid).value;
+    currentConfig[fid] = v;
+    if (!v) allFilled = false;
+  });
+
+  if (allFilled) {
+    const code = buildCode(selectedFamily.code, currentConfig);
+    document.getElementById('codeValue').textContent = code;
+    document.getElementById('codeMeta').textContent = `${selectedFamily.name} · ${new Date().toLocaleString()}`;
+
+    const summary = fields.map(fid => {
+      const f = getField(fid);
+      const opt = f.options.find(o => o.v === currentConfig[fid]);
+      return `<span>${f.label}:</span><strong>${opt ? opt.l : currentConfig[fid]}</strong>`;
+    });
+    document.getElementById('specsSummary').innerHTML = '<h4>Configuration</h4><div class="specs-list">' + summary.join('') + '</div>';
+
+    document.getElementById('codeBox').style.display = 'block';
+    
+    // Trigger family-specific computations
+    if (selectedFamily.code === 'AV') updateActuatorSizing();
+    if (selectedFamily.code === 'BFV') updateBFVPanel();
+  } else {
+    document.getElementById('codeBox').style.display = 'none';
+  }
+}
+
+function buildCode(family, config) {
+  const order = FAMILY_SCHEMAS[family];
+  const parts = [`MGV-${family}`];
+  order.forEach(k => { if (config[k]) parts.push(config[k]); });
+  return parts.join('-');
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(document.getElementById('codeValue').textContent).then(() => alert('Code copied'));
+}
+
+function resetConfig() {
+  document.querySelectorAll('#configForm select').forEach(s => s.value = '');
+  document.querySelectorAll('#cvPanel input').forEach(i => { if(i.type==='number') i.value=''; });
+  document.getElementById('codeBox').style.display = 'none';
+  document.getElementById('actPanel').style.display = 'none';
+  currentConfig = {};
+}
+
+// ============ CV PANEL — Control Valves (Globe / Cage / Anti-cav) ============
+function renderCVPanelControl() {
+  const html = `
+  <div class="cv-panel">
+    <div class="cv-panel-title">📐 CV / Kv Sizing — ISA-75.01 Standard</div>
+    <div class="form-grid">
+      <div class="fg">
+        <label>Service Fluid</label>
+        <select id="cv-fluid" onchange="updateCVControl()">
+          <option value="water">Water (liquid)</option>
+          <option value="oil">Oil/Hydrocarbon (liquid)</option>
+          <option value="air">Air (gas)</option>
+          <option value="ng">Natural Gas (gas)</option>
+          <option value="steam">Steam (vapor)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Flow Q</label>
+        <input type="number" id="cv-flow" placeholder="e.g. 100" oninput="updateCVControl()">
+        <span style="font-size:10px;color:var(--gray-600);margin-top:2px" id="cv-flow-unit">m³/h</span>
+      </div>
+      <div class="fg">
+        <label>Inlet Pressure P₁</label>
+        <input type="number" id="cv-p1" placeholder="e.g. 16" oninput="updateCVControl()">
+        <span style="font-size:10px;color:var(--gray-600);margin-top:2px">bar(g)</span>
+      </div>
+      <div class="fg">
+        <label>Outlet Pressure P₂</label>
+        <input type="number" id="cv-p2" placeholder="e.g. 12" oninput="updateCVControl()">
+        <span style="font-size:10px;color:var(--gray-600);margin-top:2px">bar(g)</span>
+      </div>
+      <div class="fg">
+        <label>Temperature T</label>
+        <input type="number" id="cv-temp" placeholder="20" oninput="updateCVControl()">
+        <span style="font-size:10px;color:var(--gray-600);margin-top:2px">°C</span>
+      </div>
+      <div class="fg">
+        <label id="cv-sg-label">Specific Gravity</label>
+        <input type="number" step="0.01" id="cv-sg" placeholder="1.0" oninput="updateCVControl()">
+        <span style="font-size:10px;color:var(--gray-600);margin-top:2px" id="cv-sg-unit">SG (water = 1.0)</span>
+      </div>
+    </div>
+    <div id="cv-result-control"></div>
+  </div>`;
+  document.getElementById('cvPanel').innerHTML = html;
+  document.getElementById('cvPanel').style.display = 'block';
+  // Trigger fluid change to set default values
+  setTimeout(() => updateCVControl(), 0);
+}
+
+function updateCVControl() {
+  const fluid = document.getElementById('cv-fluid').value;
+  const flow = parseFloat(document.getElementById('cv-flow').value);
+  const p1 = parseFloat(document.getElementById('cv-p1').value);
+  const p2 = parseFloat(document.getElementById('cv-p2').value);
+  const temp = parseFloat(document.getElementById('cv-temp').value || 20);
+  const sgInput = parseFloat(document.getElementById('cv-sg').value);
+  
+  // Update fluid-specific labels
+  const flowUnit = document.getElementById('cv-flow-unit');
+  const sgLabel = document.getElementById('cv-sg-label');
+  const sgUnit = document.getElementById('cv-sg-unit');
+  
+  if (fluid === 'water' || fluid === 'oil') {
+    flowUnit.textContent = 'm³/h';
+    sgLabel.textContent = 'Specific Gravity';
+    sgUnit.textContent = fluid === 'water' ? 'SG = 1.0 (water)' : 'SG ~ 0.85 typical';
+    if (!sgInput) document.getElementById('cv-sg').placeholder = fluid === 'water' ? '1.00' : '0.85';
+  } else {
+    flowUnit.textContent = 'Nm³/h (normal)';
+    sgLabel.textContent = 'Gas SG (vs air)';
+    if (fluid === 'air') sgUnit.textContent = 'SG = 1.0 (air)';
+    if (fluid === 'ng') sgUnit.textContent = 'SG ~ 0.65 (CH4)';
+    if (fluid === 'steam') sgUnit.textContent = 'use steam tables';
+  }
+  
+  if (!flow || !p1 || isNaN(p2) || flow<=0 || p1<=0) {
+    document.getElementById('cv-result-control').innerHTML = '<div style="color:var(--gray-400);padding:.5rem 0;font-size:11px;text-align:center">Fill in flow, P₁ and P₂ to compute CV / Kv</div>';
+    return;
+  }
+  
+  let result;
+  let isLiquid = (fluid === 'water' || fluid === 'oil');
+  const sg = sgInput || (fluid === 'water' ? 1.0 : fluid === 'oil' ? 0.85 : fluid === 'ng' ? 0.65 : 1.0);
+  
+  if (isLiquid) {
+    result = calculateCV_Liquid({flow_m3h: flow, p1_bar: p1, p2_bar: p2, sg: sg, temp_c: temp, fluid: fluid});
+  } else {
+    result = calculateCV_Gas({flow_Nm3h: flow, p1_bar: p1, p2_bar: p2, sg_gas: sg, temp_c: temp});
+  }
+  
+  if (!result) {
+    document.getElementById('cv-result-control').innerHTML = '<div class="cv-warning">⚠ Invalid input — check P₁ &gt; P₂</div>';
+    return;
+  }
+  
+  let html = `
+    <div class="cv-result">
+      <div class="cv-result-item"><div class="lbl">Cv required</div><div class="val">${result.Cv.toFixed(1)}<span class="unit">USgpm/√psi</span></div></div>
+      <div class="cv-result-item"><div class="lbl">Kv required</div><div class="val">${result.Kv.toFixed(1)}<span class="unit">m³/h/√bar</span></div></div>
+      ${isLiquid 
+        ? `<div class="cv-result-item"><div class="lbl">ΔP sizing</div><div class="val">${result.dPsizing.toFixed(2)}<span class="unit">bar</span></div></div>`
+        : `<div class="cv-result-item"><div class="lbl">Y factor</div><div class="val">${result.Y.toFixed(2)}<span class="unit"></span></div></div>`}
+    </div>`;
+  
+  if (result.isChoked) {
+    html += `<div class="cv-warning">⚠ ${isLiquid ? 'Cavitation/choked flow detected — consider anti-cavitation trim or multi-stage' : 'Choked gas flow — consider anti-noise multi-stage trim'}</div>`;
+  } else {
+    html += `<div class="cv-ok">✓ Sizing OK — standard ${isLiquid ? 'globe / cage' : 'globe'} trim adequate</div>`;
+  }
+  
+  document.getElementById('cv-result-control').innerHTML = html;
+}
+
+// ============ CV PANEL — Butterfly DE ============
+function renderCVPanelBFV() {
+  const html = `
+  <div class="cv-panel">
+    <div class="cv-panel-title">📐 CV Sizing — Butterfly Disc Position</div>
+    <div style="font-size:11px;color:var(--gray-600);margin-bottom:.6rem">For control applications. Computes operating disc opening % required for given flow.</div>
+    <div class="form-grid">
+      <div class="fg">
+        <label>Fluid</label>
+        <select id="bfv-fluid" onchange="updateBFVPanel()">
+          <option value="water">Water</option>
+          <option value="oil">Oil</option>
+          <option value="air">Air (gas)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Flow Q (m³/h)</label>
+        <input type="number" id="bfv-flow" placeholder="e.g. 1000" oninput="updateBFVPanel()">
+      </div>
+      <div class="fg">
+        <label>P₁ (bar g)</label>
+        <input type="number" id="bfv-p1" placeholder="e.g. 10" oninput="updateBFVPanel()">
+      </div>
+      <div class="fg">
+        <label>P₂ (bar g)</label>
+        <input type="number" id="bfv-p2" placeholder="e.g. 9" oninput="updateBFVPanel()">
+      </div>
+      <div class="fg">
+        <label>SG</label>
+        <input type="number" step="0.01" id="bfv-sg" value="1.0" oninput="updateBFVPanel()">
+      </div>
+    </div>
+    <div id="bfv-result"></div>
+  </div>`;
+  document.getElementById('cvPanel').innerHTML = html;
+  document.getElementById('cvPanel').style.display = 'block';
+}
+
+function updateBFVPanel() {
+  const dn = currentConfig.dn;
+  if (!dn) {
+    document.getElementById('bfv-result').innerHTML = '<div style="color:var(--gray-400);padding:.5rem 0;font-size:11px;text-align:center">Select DN first to compute opening percentage</div>';
+    return;
+  }
+  const type = currentConfig.type || 'BFV-DE';
+  // Show CV panel only if DE / TO selected
+  if (currentConfig.type && !currentConfig.type.includes('TR') && !currentConfig.type.includes('DE') && !currentConfig.type.includes('TO')) {
+    // Not DE/TO - simpler info
+  }
+  
+  const flow = parseFloat(document.getElementById('bfv-flow').value);
+  const p1 = parseFloat(document.getElementById('bfv-p1').value);
+  const p2 = parseFloat(document.getElementById('bfv-p2').value);
+  const sg = parseFloat(document.getElementById('bfv-sg').value || 1.0);
+  
+  if (!flow || !p1 || isNaN(p2) || flow <= 0 || p1 <= p2) {
+    document.getElementById('bfv-result').innerHTML = '<div style="color:var(--gray-400);padding:.5rem 0;font-size:11px;text-align:center">Fill in process data to compute</div>';
+    return;
+  }
+  
+  const result = calculateCV_Liquid({flow_m3h: flow, p1_bar: p1, p2_bar: p2, sg: sg, temp_c: 20, fluid: 'water'});
+  const CvMax = calculateBFV_DE_CV(dn);
+  const opening = suggestBFVOpening(result.Cv, CvMax);
+  
+  let html = `<div class="cv-result">
+    <div class="cv-result-item"><div class="lbl">Cv required</div><div class="val">${result.Cv.toFixed(0)}</div></div>
+    <div class="cv-result-item"><div class="lbl">Cv @ 90° (DN${dn})</div><div class="val">${CvMax.toFixed(0)}</div></div>
+    <div class="cv-result-item"><div class="lbl">Operating disc</div><div class="val">${opening ? opening + '°' : 'N/A'}</div></div>
+  </div>`;
+  
+  if (!opening) {
+    html += `<div class="cv-warning">⚠ Valve undersized for this flow. Increase DN or use trim with higher Cv.</div>`;
+  } else if (opening < 30) {
+    html += `<div class="cv-warning">⚠ Operating opening &lt; 30° — control authority may be poor. Consider smaller DN.</div>`;
+  } else if (opening > 80) {
+    html += `<div class="cv-warning">⚠ Operating opening &gt; 80° — limited margin for flow increase. Consider larger DN.</div>`;
+  } else {
+    html += `<div class="cv-ok">✓ Operating point at ${opening}° — good control range (30°-80° optimal)</div>`;
+  }
+  
+  document.getElementById('bfv-result').innerHTML = html;
+}
+
+// ============ ACTUATOR SIZING (for AV family) ============
+// Pressure scaling: torque is approximately linear with air pressure for R&P
+// For DA: actuator delivers ~constant torque across stroke (DA value @ pressure)
+// For SR: worst case is sr_end (lowest torque point — either air-end or spring-end)
+// Conservative model: required torque = max(BTO, RTO, ETO, BTC) × SF
+function updateActuatorSizing() {
+  const hostType = currentConfig.hostType;
+  const dn = currentConfig.dn;
+  const cl = currentConfig.cl;
+  const action = currentConfig.actAction || 'DA';
+  const sf = parseFloat(currentConfig.actSF || 1.5);
+  const airP = parseFloat(currentConfig.airPressure || 5);
+  const mode = currentConfig.torqueMode || 'EST';
+  
+  if (!hostType || !dn || !cl) {
+    document.getElementById('actPanel').style.display = 'none';
+    return;
+  }
+  
+  // Build manual torque input panel if MANUAL mode
+  let manualHtml = '';
+  if (mode === 'MANUAL') {
+    const bto = window.manualTorqueBTO || '';
+    const rto = window.manualTorqueRTO || '';
+    const eto = window.manualTorqueETO || '';
+    const btc = window.manualTorqueBTC || '';
+    manualHtml = `
+    <div style="background:#fff;border:1px solid var(--gray-200);border-radius:6px;padding:.8rem 1rem;margin-bottom:.8rem">
+      <div style="font-size:11px;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem">Manual Torque Input (Nm)</div>
+      <div class="form-grid" style="gap:.6rem">
+        <div class="fg"><label>BTO (Break-To-Open)</label><input type="number" id="man-bto" value="${bto}" placeholder="e.g. 850" oninput="setManualTorque('BTO', this.value)"></div>
+        <div class="fg"><label>RTO (Run-To-Open)</label><input type="number" id="man-rto" value="${rto}" placeholder="e.g. 450" oninput="setManualTorque('RTO', this.value)"></div>
+        <div class="fg"><label>ETO (End-To-Open)</label><input type="number" id="man-eto" value="${eto}" placeholder="e.g. 380" oninput="setManualTorque('ETO', this.value)"></div>
+        <div class="fg"><label>BTC (Break-To-Close)</label><input type="number" id="man-btc" value="${btc}" placeholder="e.g. 750" oninput="setManualTorque('BTC', this.value)"></div>
+      </div>
+    </div>`;
+  }
+  
+  // Determine valve torque (max across all phases)
+  let valveTorque, btoVal, rtoVal, etoVal, btcVal;
+  if (mode === 'MANUAL') {
+    btoVal = parseFloat(window.manualTorqueBTO || 0);
+    rtoVal = parseFloat(window.manualTorqueRTO || 0);
+    etoVal = parseFloat(window.manualTorqueETO || 0);
+    btcVal = parseFloat(window.manualTorqueBTC || 0);
+    valveTorque = Math.max(btoVal, rtoVal, etoVal, btcVal);
+    if (valveTorque === 0) {
+      // Show input panel but no calculation yet
+      document.getElementById('actPanel').innerHTML = `
+      <div class="act-panel">
+        <div class="act-panel-title">⚙ Actuator Auto-sizing (R&amp;P Pneumatic)</div>
+        ${manualHtml}
+        <div style="color:var(--gray-400);padding:.5rem 0;font-size:11px;text-align:center">Enter at least BTO to compute actuator</div>
+      </div>`;
+      document.getElementById('actPanel').style.display = 'block';
+      return;
+    }
+  } else {
+    valveTorque = estimateValveTorque(hostType, dn, cl);
+    btoVal = valveTorque;
+    rtoVal = Math.round(valveTorque * 0.55);
+    etoVal = Math.round(valveTorque * 0.45);
+    btcVal = Math.round(valveTorque * 0.85);
+  }
+  
+  const requiredTorque = valveTorque * sf;
+  
+  // Pressure scaling factor
+  const pressureRatio = airP / 5;  // baseline at 5 bar
+  
+  // Find smallest actuator that covers it
+  const candidate = ACTUATOR_SIZES.find(a => {
+    const torqueAtPressure = (action === 'DA' ? a.da : a.sr) * pressureRatio;
+    return torqueAtPressure >= requiredTorque;
+  });
+  
+  // Also compute a few candidates above for margin info
+  const candidates = ACTUATOR_SIZES
+    .map(a => ({...a, available: (action === 'DA' ? a.da : a.sr) * pressureRatio}))
+    .filter(a => a.available >= requiredTorque)
+    .slice(0, 3);
+  
+  let html = `
+  <div class="act-panel">
+    <div class="act-panel-title">⚙ Actuator Auto-sizing (R&amp;P Pneumatic)</div>
+    ${manualHtml}
+    <div class="act-rec">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.4rem 1rem;margin-bottom:.7rem;font-size:12px">
+        <div><span style="color:var(--gray-600)">BTO:</span> <strong>${btoVal} Nm</strong></div>
+        <div><span style="color:var(--gray-600)">RTO:</span> <strong>${rtoVal} Nm</strong></div>
+        <div><span style="color:var(--gray-600)">ETO:</span> <strong>${etoVal} Nm</strong></div>
+        <div><span style="color:var(--gray-600)">BTC:</span> <strong>${btcVal} Nm</strong></div>
+      </div>
+      <div style="border-top:1px solid var(--gray-200);padding-top:.6rem">
+        <strong>Max valve torque:</strong> ${valveTorque} Nm<br>
+        <strong>Required (with SF ${sf}× @ ${airP} bar):</strong> ${requiredTorque.toFixed(0)} Nm<br>
+        <strong>Action:</strong> ${action === 'DA' ? 'Double Acting' : 'Spring Return (fail-safe)'}<br>
+        ${candidate 
+          ? `<strong style="color:var(--gold-dark)">Recommended:</strong> <strong>${candidate.m}</strong> · delivers ${(action === 'DA' ? candidate.da : candidate.sr) * pressureRatio | 0} Nm (margin ${(((action === 'DA' ? candidate.da : candidate.sr) * pressureRatio - requiredTorque) / requiredTorque * 100).toFixed(0)}%)`
+          : `<strong style="color:var(--red)">⚠ Largest AT1001U not sufficient at ${airP} bar — increase pressure, downsize valve, or use multiple actuators</strong>`
+        }
+      </div>
+      ${candidate ? `<div class="code">MGV-AV-${currentConfig.dn}-${currentConfig.cl}-${currentConfig.body || '?'}-${candidate.m}-${action}-${airP}bar</div>` : ''}
+    </div>`;
+  
+  if (candidates.length > 1) {
+    html += `<div style="font-size:11px;color:var(--gray-600);margin-top:.6rem">Alternatives: ${candidates.slice(1).map(a => `${a.m} (${a.available.toFixed(0)} Nm)`).join(' · ')}</div>`;
+  }
+  
+  html += `<div style="font-size:10px;color:var(--gray-600);margin-top:.6rem;font-style:italic">${mode === 'MANUAL' ? 'Manual torque values supplied. Pressure scaling linear (R&P standard). Production: validates against actuator manufacturer\'s certified curves.' : 'Estimated torques from valve type/size. For critical service use Manual Mode with values from valve manufacturer\'s torque table.'}</div>
+  </div>`;
+  
+  document.getElementById('actPanel').innerHTML = html;
+  document.getElementById('actPanel').style.display = 'block';
+}
+
+function setManualTorque(key, val) {
+  window['manualTorque' + key] = val;
+  updateActuatorSizing();
+}
+
+// ============ CART ============
+function addToCart() {
+  const code = document.getElementById('codeValue').textContent;
+  if (!code || code === '—') return;
+
+  const fields = FAMILY_SCHEMAS[selectedFamily.code];
+  const specs = fields.map(fid => {
+    const f = getField(fid);
+    const opt = f.options.find(o => o.v === currentConfig[fid]);
+    return { label:f.label, value: opt ? opt.l : currentConfig[fid] };
+  });
+
+  // Add CV computation if applicable
+  let extras = {};
+  if (selectedFamily.code === 'CTV') {
+    const flow = parseFloat(document.getElementById('cv-flow')?.value);
+    if (flow > 0) {
+      const fluid = document.getElementById('cv-fluid').value;
+      const p1 = parseFloat(document.getElementById('cv-p1').value);
+      const p2 = parseFloat(document.getElementById('cv-p2').value);
+      const temp = parseFloat(document.getElementById('cv-temp').value || 20);
+      const sg = parseFloat(document.getElementById('cv-sg').value || 1);
+      const isLiquid = (fluid === 'water' || fluid === 'oil');
+      const result = isLiquid 
+        ? calculateCV_Liquid({flow_m3h:flow, p1_bar:p1, p2_bar:p2, sg:sg, temp_c:temp, fluid:fluid})
+        : calculateCV_Gas({flow_Nm3h:flow, p1_bar:p1, p2_bar:p2, sg_gas:sg, temp_c:temp});
+      if (result) {
+        extras.cv = result.Cv.toFixed(1);
+        extras.kv = result.Kv.toFixed(1);
+        extras.fluid = fluid;
+        extras.flow = flow;
+        extras.choked = result.isChoked;
+      }
+    }
+  }
+  if (selectedFamily.code === 'AV') {
+    const valveTorque = estimateValveTorque(currentConfig.hostType, currentConfig.dn, currentConfig.cl);
+    const sf = parseFloat(currentConfig.actSF || 1.5);
+    const action = currentConfig.actAction || 'DA';
+    const required = valveTorque * sf;
+    const candidate = ACTUATOR_SIZES.find(a => (action === 'DA' ? a.da : a.sr) >= required);
+    if (candidate) {
+      extras.actuator = candidate.m;
+      extras.actuatorAction = action;
+      extras.requiredTorque = required.toFixed(0);
+    }
+  }
+
+  cart.push({
+    id: Date.now() + '-' + Math.random().toString(36).substr(2,5),
+    family: selectedFamily.name,
+    familyCode: selectedFamily.code,
+    code: code,
+    specs: specs,
+    extras: extras,
+    qty: 1
+  });
+  saveCart();
+  updateCartCount();
+
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '✓ Added';
+  btn.style.background = 'var(--green)';
+  setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1500);
+}
+
+function updateCartCount() {
+  document.getElementById('cartCount').textContent = cart.length;
+}
+function saveCart() {
+  try { sessionStorage.setItem('mgv-cart', JSON.stringify(cart)); } catch(e) {}
+}
+function openCart() {
+  renderCart();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('overlay').classList.add('active');
+}
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+}
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  if (cart.length === 0) {
+    body.innerHTML = '<div class="cart-empty">Cart is empty.<br>Configure a valve and click "Add to Cart".</div>';
+    return;
+  }
+  body.innerHTML = cart.map(item => {
+    let extrasHtml = '';
+    if (item.extras?.cv) {
+      extrasHtml = `<div class="cart-item-extras">CV ${item.extras.cv} · Kv ${item.extras.kv} · ${item.extras.flow} m³/h ${item.extras.fluid}${item.extras.choked ? ' · CHOKED' : ''}</div>`;
+    } else if (item.extras?.actuator) {
+      extrasHtml = `<div class="cart-item-extras">+ Actuator ${item.extras.actuator} (${item.extras.actuatorAction}) · ${item.extras.requiredTorque} Nm</div>`;
+    }
+    return `
+    <div class="cart-item">
+      <button class="cart-item-remove" onclick="removeFromCart('${item.id}')">×</button>
+      <div class="cart-item-code">${item.code}</div>
+      <div class="cart-item-meta">${item.family}</div>
+      ${extrasHtml}
+      <div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:11px">
+        <label style="color:var(--gray-600)">Qty:</label>
+        <input type="number" min="1" value="${item.qty}" onchange="updateQty('${item.id}', this.value)" style="width:60px;padding:4px 6px;font-size:12px">
+      </div>
+    </div>`;
+  }).join('');
+}
+function removeFromCart(id) { cart = cart.filter(i => i.id !== id); saveCart(); updateCartCount(); renderCart(); }
+function updateQty(id, val) { const item = cart.find(i => i.id === id); if (item) { item.qty = parseInt(val) || 1; saveCart(); } }
+
+function submitRequest() {
+  const name = document.getElementById('reqName').value.trim();
+  const company = document.getElementById('reqCompany').value.trim();
+  const email = document.getElementById('reqEmail').value.trim();
+  const notes = document.getElementById('reqNotes').value.trim();
+
+  if (!name || !email) { alert('Fill in name and email.'); return; }
+  if (cart.length === 0) { alert('Cart is empty.'); return; }
+
+  let body = `New Magvalves quote request from ${name}`;
+  if (company) body += ` (${company})`;
+  body += `\nReply to: ${email}\n\n`;
+  body += `========================================\nREQUESTED ITEMS (${cart.length})\n========================================\n\n`;
+
+  cart.forEach((item, idx) => {
+    body += `${idx+1}. ${item.family} — Qty: ${item.qty}\n   Code: ${item.code}\n`;
+    if (item.extras?.cv) body += `   Sizing: Cv ${item.extras.cv} | Kv ${item.extras.kv} | ${item.extras.flow} m³/h ${item.extras.fluid}${item.extras.choked ? ' (CHOKED — anti-cav recommended)' : ''}\n`;
+    if (item.extras?.actuator) body += `   Actuator: ${item.extras.actuator} (${item.extras.actuatorAction}) for ${item.extras.requiredTorque} Nm\n`;
+    body += `   Configuration:\n`;
+    item.specs.forEach(s => { body += `   · ${s.label}: ${s.value}\n`; });
+    body += `\n`;
+  });
+
+  if (notes) body += `========================================\nNOTES\n========================================\n${notes}\n\n`;
+  body += `========================================\nGenerated by Magvalves Configurator (prototype)\n${new Date().toLocaleString()}\n`;
+
+  const subject = `Magvalves quote — ${cart.length} item${cart.length>1?'s':''} — ${company || name}`;
+  window.location.href = `mailto:info@magvalves.it?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function downloadExcel() {
+  if (cart.length === 0) { alert('Cart is empty.'); return; }
+
+  const name = document.getElementById('reqName').value.trim() || 'customer';
+  const company = document.getElementById('reqCompany').value.trim() || '';
+  const notes = document.getElementById('reqNotes').value.trim() || '';
+
+  const summary = [
+    ['Magvalves · Quote Request'],
+    [], ['From:', name], ['Company:', company],
+    ['Date:', new Date().toLocaleString()], ['Items:', cart.length],
+    [], ['Notes:', notes], [],
+    ['#', 'Code', 'Family', 'Qty', 'Sizing / Notes']
+  ];
+  cart.forEach((item, idx) => {
+    let extras = '';
+    if (item.extras?.cv) extras = `Cv ${item.extras.cv} | ${item.extras.flow} m³/h ${item.extras.fluid}`;
+    else if (item.extras?.actuator) extras = `${item.extras.actuator} (${item.extras.actuatorAction})`;
+    summary.push([idx+1, item.code, item.family, item.qty, extras]);
+  });
+
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet(summary);
+  ws1['!cols'] = [{wch:5},{wch:55},{wch:25},{wch:6},{wch:35}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+  const detailed = [['#','Code','Family','Qty', ...(cart[0]?.specs.map(s=>s.label) || []), 'Sizing']];
+  cart.forEach((item, idx) => {
+    let extras = '';
+    if (item.extras?.cv) extras = `Cv=${item.extras.cv} Kv=${item.extras.kv}`;
+    else if (item.extras?.actuator) extras = `Act=${item.extras.actuator}`;
+    detailed.push([idx+1, item.code, item.family, item.qty, ...item.specs.map(s=>s.value), extras]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(detailed);
+  ws2['!cols'] = [{wch:5},{wch:55},{wch:25},{wch:6},...Array(15).fill({wch:18}),{wch:25}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Detailed');
+
+  const fname = `Magvalves-Quote-${(company||name).replace(/[^a-zA-Z0-9]/g,'_')}-${new Date().toISOString().split('T')[0]}.xlsx`;
+  XLSX.writeFile(wb, fname);
+}
+
+
+// ============ PDF GENERATION (Drawing + Offer + ITP) ============
+function getJsPDF() {
+  const { jsPDF } = window.jspdf;
+  return jsPDF;
+}
+
+function pdfHeader(doc, title) {
+  // Title block
+  doc.setFillColor(13, 31, 60);  // navy
+  doc.rect(0, 0, doc.internal.pageSize.getWidth(), 22, 'F');
+  doc.setFillColor(200, 125, 42);  // gold
+  doc.rect(0, 22, doc.internal.pageSize.getWidth(), 2, 'F');
+  
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text('MAGVALVES', 12, 13);
+  doc.setTextColor(200, 125, 42);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.text('INDUSTRIAL PRECISION VALVES', 12, 17.5);
+  
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text(title, doc.internal.pageSize.getWidth() - 12, 13, {align: 'right'});
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'normal');
+  doc.text(new Date().toLocaleString(), doc.internal.pageSize.getWidth() - 12, 17.5, {align: 'right'});
+  
+  doc.setTextColor(30, 29, 27);
+}
+
+function pdfFooter(doc) {
+  const pw = doc.internal.pageSize.getWidth();
+  const ph = doc.internal.pageSize.getHeight();
+  doc.setDrawColor(200, 200, 200);
+  doc.setLineWidth(0.2);
+  doc.line(12, ph - 14, pw - 12, ph - 14);
+  doc.setFontSize(7);
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Magvalves srl · Via Gran Sasso 6, 20009 Vittuone (MI) · P.IVA 10329290968 · info@magvalves.it · +39 02 99266500', pw / 2, ph - 9, {align: 'center'});
+  doc.text('PROTOTYPE DOCUMENT — generated by Magvalves Configurator', pw / 2, ph - 5, {align: 'center'});
+}
+
+// Schematic SVG-style drawing for each family (drawn with PDF primitives)
+function drawValveSchematic(doc, family, x, y, w, h) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  doc.setLineWidth(0.5);
+  doc.setDrawColor(13, 31, 60);
+  
+  if (family === 'BV' || family === 'AV') {
+    // Ball valve: body + flanges + ball symbol
+    doc.setFillColor(245, 240, 230);
+    doc.roundedRect(x + w*0.15, y + h*0.25, w*0.7, h*0.5, 3, 3, 'FD');
+    // Flanges
+    doc.rect(x, y + h*0.15, w*0.15, h*0.7, 'FD');
+    doc.rect(x + w*0.85, y + h*0.15, w*0.15, h*0.7, 'FD');
+    // Ball
+    doc.setFillColor(200, 125, 42);
+    doc.circle(cx, cy, h*0.18, 'FD');
+    // Bore line
+    doc.setDrawColor(255, 255, 255);
+    doc.setLineWidth(2);
+    doc.line(cx - h*0.15, cy, cx + h*0.15, cy);
+    // Stem
+    doc.setDrawColor(13, 31, 60);
+    doc.setLineWidth(0.8);
+    doc.line(cx, y + h*0.05, cx, cy - h*0.18);
+    doc.rect(cx - 4, y, 8, 6, 'FD');
+  } else if (family === 'BFV') {
+    // Butterfly: ring + disc
+    doc.setFillColor(245, 240, 230);
+    doc.circle(cx, cy, h*0.4, 'FD');
+    doc.setLineWidth(1);
+    doc.setDrawColor(255, 255, 255);
+    doc.circle(cx, cy, h*0.32, 'F');
+    // Disc (eccentric for DE)
+    doc.setFillColor(200, 125, 42);
+    doc.setDrawColor(13, 31, 60);
+    doc.setLineWidth(0.6);
+    // Disc as ellipse (slightly tilted for visual)
+    doc.ellipse(cx, cy, h*0.3, h*0.05, 'FD');
+    // Stem
+    doc.line(cx, y + h*0.1, cx, cy - h*0.05);
+    doc.rect(cx - 4, y + h*0.05, 8, 6, 'FD');
+  } else if (family === 'CTV') {
+    // Control valve: globe-like with positioner indication
+    doc.setFillColor(245, 240, 230);
+    // Body (globe shape)
+    doc.roundedRect(x + w*0.2, y + h*0.4, w*0.6, h*0.4, 5, 5, 'FD');
+    // Flanges
+    doc.rect(x + w*0.05, y + h*0.5, w*0.15, h*0.2, 'FD');
+    doc.rect(x + w*0.8, y + h*0.5, w*0.15, h*0.2, 'FD');
+    // Bonnet
+    doc.rect(x + w*0.4, y + h*0.15, w*0.2, h*0.25, 'FD');
+    // Diaphragm actuator (top)
+    doc.setFillColor(200, 125, 42);
+    doc.ellipse(cx, y + h*0.1, w*0.18, h*0.05, 'FD');
+    // Stem
+    doc.setDrawColor(13, 31, 60);
+    doc.line(cx, y + h*0.15, cx, y + h*0.4);
+    // Plug indicated
+    doc.setFillColor(13, 31, 60);
+    doc.rect(cx - 3, y + h*0.55, 6, 12, 'F');
+  } else if (family === 'GV' || family === 'GBV') {
+    // Gate/Globe: body + handwheel
+    doc.setFillColor(245, 240, 230);
+    doc.roundedRect(x + w*0.2, y + h*0.4, w*0.6, h*0.45, 3, 3, 'FD');
+    doc.rect(x + w*0.05, y + h*0.5, w*0.15, h*0.25, 'FD');
+    doc.rect(x + w*0.8, y + h*0.5, w*0.15, h*0.25, 'FD');
+    // Bonnet
+    doc.rect(x + w*0.4, y + h*0.15, w*0.2, h*0.25, 'FD');
+    // Handwheel
+    doc.setFillColor(200, 125, 42);
+    doc.circle(cx, y + h*0.1, h*0.07, 'FD');
+    doc.setDrawColor(13, 31, 60);
+    doc.line(cx, y + h*0.15, cx, y + h*0.4);
+  } else if (family === 'CKV') {
+    // Check valve: body + arrow
+    doc.setFillColor(245, 240, 230);
+    doc.roundedRect(x + w*0.15, y + h*0.3, w*0.7, h*0.4, 3, 3, 'FD');
+    doc.rect(x, y + h*0.2, w*0.15, h*0.6, 'FD');
+    doc.rect(x + w*0.85, y + h*0.2, w*0.15, h*0.6, 'FD');
+    // Arrow (flow direction)
+    doc.setFillColor(200, 125, 42);
+    doc.triangle(cx - 12, cy - 6, cx - 12, cy + 6, cx + 6, cy, 'F');
+  } else if (family === 'FLT') {
+    // Y-strainer
+    doc.setFillColor(245, 240, 230);
+    doc.rect(x + w*0.15, y + h*0.4, w*0.5, h*0.25, 'FD');
+    // Y branch
+    doc.line(x + w*0.45, y + h*0.65, x + w*0.7, y + h*0.85);
+    doc.line(x + w*0.55, y + h*0.65, x + w*0.8, y + h*0.85);
+    doc.line(x + w*0.7, y + h*0.85, x + w*0.8, y + h*0.85);
+    doc.rect(x + w*0.65, y + h*0.83, w*0.18, h*0.06, 'FD');
+    // Flanges
+    doc.rect(x, y + h*0.3, w*0.15, h*0.45, 'FD');
+    doc.rect(x + w*0.65, y + h*0.3, w*0.15, h*0.45, 'FD');
+  } else if (family === 'SG') {
+    // Sight glass: cylinder with glass tube
+    doc.setFillColor(245, 240, 230);
+    doc.rect(x, y + h*0.35, w*0.2, h*0.3, 'FD');
+    doc.rect(x + w*0.8, y + h*0.35, w*0.2, h*0.3, 'FD');
+    // Glass section
+    doc.setFillColor(255, 255, 255);
+    doc.setLineWidth(0.8);
+    doc.rect(x + w*0.2, y + h*0.4, w*0.6, h*0.2, 'FD');
+    // Indicator/rotor
+    doc.setFillColor(200, 125, 42);
+    doc.circle(cx, cy, h*0.05, 'F');
+  }
+  
+  doc.setDrawColor(13, 31, 60);
+  doc.setLineWidth(0.5);
+}
+
+function generateDrawing() {
+  const code = document.getElementById('codeValue').textContent;
+  if (!code || code === '—') { alert('Configure first.'); return; }
+  
+  const jsPDF = getJsPDF();
+  const doc = new jsPDF({orientation: 'landscape', unit: 'mm', format: 'a4'});
+  pdfHeader(doc, 'TECHNICAL DRAWING — ' + selectedFamily.name.toUpperCase());
+  
+  // Drawing area
+  doc.setDrawColor(13, 31, 60);
+  doc.setLineWidth(0.3);
+  doc.rect(12, 32, 175, 130);
+  
+  // Schematic
+  drawValveSchematic(doc, selectedFamily.code, 25, 45, 150, 100);
+  
+  // Code box
+  doc.setFillColor(13, 31, 60);
+  doc.rect(12, 165, 175, 12, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('CODE: ' + code, 16, 172);
+  doc.setTextColor(200, 125, 42);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text('DRG-' + Date.now().toString().slice(-7), 183, 172, {align: 'right'});
+  
+  // Spec table on right
+  const fields = FAMILY_SCHEMAS[selectedFamily.code];
+  let ty = 32;
+  doc.setFillColor(13, 31, 60);
+  doc.rect(195, ty, 95, 8, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.text('SPECIFICATIONS', 197, ty + 5.5);
+  ty += 10;
+  
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  
+  fields.forEach((fid, idx) => {
+    const f = getField(fid);
+    if (!f) return;
+    const opt = f.options.find(o => o.v === currentConfig[fid]);
+    if (!opt) return;
+    
+    if (idx % 2 === 0) {
+      doc.setFillColor(248, 248, 246);
+      doc.rect(195, ty - 3, 95, 6, 'F');
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.text(f.label + ':', 197, ty + 1);
+    doc.setFont('helvetica', 'normal');
+    
+    // Wrap value if too long
+    const valLines = doc.splitTextToSize(opt.l, 50);
+    doc.text(valLines[0], 240, ty + 1);
+    ty += 6;
+  });
+  
+  // Title block bottom
+  ty = Math.max(ty + 3, 165);
+  doc.setDrawColor(13, 31, 60);
+  doc.setLineWidth(0.3);
+  doc.rect(195, ty, 95, 12);
+  doc.setFontSize(6);
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'normal');
+  doc.text('SCALE', 197, ty + 4);
+  doc.text('1:5', 197, ty + 9);
+  doc.text('UNIT', 215, ty + 4);
+  doc.text('mm', 215, ty + 9);
+  doc.text('DRAWN BY', 233, ty + 4);
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CONFIG-AI', 233, ty + 9);
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'normal');
+  doc.text('REV', 263, ty + 4);
+  doc.text('A', 263, ty + 9);
+  doc.text('SHEET', 275, ty + 4);
+  doc.text('1/1', 275, ty + 9);
+  
+  pdfFooter(doc);
+  doc.save(`${code}-drawing.pdf`);
+}
+
+function generateOffer() {
+  const code = document.getElementById('codeValue').textContent;
+  if (!code || code === '—') { alert('Configure first.'); return; }
+  
+  const jsPDF = getJsPDF();
+  const doc = new jsPDF({unit: 'mm', format: 'a4'});
+  pdfHeader(doc, 'COMMERCIAL QUOTATION');
+  
+  let y = 35;
+  
+  // Quote info
+  doc.setFontSize(8);
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'normal');
+  const quoteN = 'Q-' + new Date().getFullYear() + '-' + Date.now().toString().slice(-5);
+  doc.text('Quote N°:', 14, y);
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.text(quoteN, 35, y);
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Date:', 100, y);
+  doc.setTextColor(30, 29, 27);
+  doc.text(new Date().toLocaleDateString('en-GB'), 115, y);
+  doc.setTextColor(120, 120, 120);
+  doc.text('Valid until:', 145, y);
+  const validity = new Date(); validity.setDate(validity.getDate() + 30);
+  doc.setTextColor(30, 29, 27);
+  doc.text(validity.toLocaleDateString('en-GB'), 170, y);
+  
+  y += 8;
+  
+  // To/from
+  doc.setFillColor(248, 248, 246);
+  doc.rect(14, y, 90, 30, 'F');
+  doc.rect(108, y, 90, 30, 'F');
+  doc.setFontSize(8);
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.text('FROM', 17, y + 5);
+  doc.text('TO', 111, y + 5);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(30, 29, 27);
+  doc.text('Magvalves srl', 17, y + 11);
+  doc.text('Via Gran Sasso 6', 17, y + 16);
+  doc.text('20009 Vittuone (MI), Italy', 17, y + 21);
+  doc.text('info@magvalves.it', 17, y + 26);
+  
+  doc.setTextColor(150, 150, 150);
+  doc.setFont('helvetica', 'italic');
+  doc.text('Customer details to be filled in', 111, y + 11);
+  
+  y += 38;
+  
+  // Items header
+  doc.setFillColor(13, 31, 60);
+  doc.rect(14, y, 184, 8, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.text('ITEM', 17, y + 5);
+  doc.text('CODE / DESCRIPTION', 35, y + 5);
+  doc.text('QTY', 138, y + 5);
+  doc.text('UNIT €', 155, y + 5);
+  doc.text('TOTAL €', 178, y + 5);
+  
+  y += 10;
+  
+  // Item row
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('1', 17, y);
+  
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text(code, 35, y - 1);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text(selectedFamily.name, 35, y + 4);
+  
+  doc.setTextColor(120, 120, 120);
+  doc.setFontSize(7);
+  const fields = FAMILY_SCHEMAS[selectedFamily.code];
+  let descY = y + 8;
+  fields.slice(0, 6).forEach(fid => {
+    const f = getField(fid);
+    const opt = f && f.options.find(o => o.v === currentConfig[fid]);
+    if (opt) {
+      doc.text('· ' + f.label + ': ' + opt.l, 37, descY);
+      descY += 3.5;
+    }
+  });
+  
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text('1', 140, y);
+  doc.setTextColor(150, 150, 150);
+  doc.setFont('helvetica', 'italic');
+  doc.text('on request', 155, y);
+  doc.text('on request', 178, y);
+  
+  // Spacing for description
+  y = descY + 10;
+  
+  // Total section
+  doc.setDrawColor(200, 200, 200);
+  doc.setLineWidth(0.3);
+  doc.line(14, y, 198, y);
+  y += 6;
+  
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(120, 120, 120);
+  doc.text('Subtotal:', 145, y);
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'italic');
+  doc.text('on request', 198, y, {align: 'right'});
+  y += 5;
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'normal');
+  doc.text('VAT 22%:', 145, y);
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'italic');
+  doc.text('on request', 198, y, {align: 'right'});
+  y += 7;
+  
+  doc.setFillColor(200, 125, 42);
+  doc.rect(140, y - 4, 58, 9, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('TOTAL:', 145, y + 2);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'italic');
+  doc.text('on request', 198, y + 2, {align: 'right'});
+  
+  y += 18;
+  
+  // Terms
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('Terms & Conditions', 14, y);
+  y += 5;
+  doc.setDrawColor(200, 125, 42);
+  doc.line(14, y, 60, y);
+  y += 5;
+  
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  const terms = [
+    '· Delivery time: TBD on order confirmation, ex-works Vittuone (MI)',
+    '· Payment terms: 30% on order, 70% before shipment (or as agreed)',
+    '· Validity: 30 days from quote date',
+    '· Packaging: standard wooden crates, suitable for sea/road shipment',
+    '· Documentation included: material certificates 3.1, hydro test report, IOM',
+    '· Inspection: as per ITP, customer witness on request (notice 14 days)',
+    '· Warranty: 12 months from start-up or 18 months from delivery, whichever first',
+    '· Standards: ISO 9001:2015, PED 2014/68/EU as applicable'
+  ];
+  terms.forEach(t => {
+    doc.text(t, 14, y);
+    y += 4.5;
+  });
+  
+  pdfFooter(doc);
+  doc.save(`${code}-offer.pdf`);
+}
+
+function generateITP() {
+  const code = document.getElementById('codeValue').textContent;
+  if (!code || code === '—') { alert('Configure first.'); return; }
+  
+  const jsPDF = getJsPDF();
+  const doc = new jsPDF({unit: 'mm', format: 'a4'});
+  pdfHeader(doc, 'INSPECTION & TEST PLAN');
+  
+  let y = 32;
+  
+  // ITP header info
+  doc.setFillColor(248, 248, 246);
+  doc.rect(14, y, 184, 16, 'F');
+  doc.setFontSize(8);
+  doc.setTextColor(120, 120, 120);
+  doc.text('ITP N°:', 17, y + 5);
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.text('ITP-' + Date.now().toString().slice(-6), 35, y + 5);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(120, 120, 120);
+  doc.text('Item code:', 80, y + 5);
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.text(code, 100, y + 5);
+  
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(120, 120, 120);
+  doc.text('Item:', 17, y + 11);
+  doc.setTextColor(30, 29, 27);
+  doc.text(selectedFamily.name, 28, y + 11);
+  doc.setTextColor(120, 120, 120);
+  doc.text('Date:', 80, y + 11);
+  doc.setTextColor(30, 29, 27);
+  doc.text(new Date().toLocaleDateString('en-GB'), 92, y + 11);
+  doc.setTextColor(120, 120, 120);
+  doc.text('Rev:', 130, y + 11);
+  doc.setTextColor(30, 29, 27);
+  doc.text('0', 140, y + 11);
+  
+  y += 22;
+  
+  // Legend
+  doc.setFontSize(7);
+  doc.setTextColor(120, 120, 120);
+  doc.setFont('helvetica', 'italic');
+  doc.text('Legend:  H = Hold Point (mandatory witness)   W = Witness   R = Review of records   M = Monitor', 14, y);
+  y += 6;
+  
+  // ITP table
+  const cols = [
+    {label:'#', x:14, w:8},
+    {label:'Activity / Test', x:22, w:62},
+    {label:'Standard / Procedure', x:84, w:42},
+    {label:'Acceptance', x:126, w:30},
+    {label:'MFG', x:156, w:10, align:'center'},
+    {label:'CUST', x:166, w:14, align:'center'},
+    {label:'TPI', x:180, w:10, align:'center'},
+    {label:'Doc', x:190, w:8, align:'center'}
+  ];
+  
+  // Header
+  doc.setFillColor(13, 31, 60);
+  doc.rect(14, y, 184, 8, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  cols.forEach(c => doc.text(c.label, c.x + (c.align === 'center' ? c.w/2 : 1), y + 5, {align: c.align || 'left'}));
+  y += 8;
+  
+  // ITP rows — generic but tailored to family
+  const familyTests = {
+    'BV': [
+      ['Material identification', 'EN 10204 3.1', 'PMI on body, ball, stem', 'H', 'W', 'W', '✓'],
+      ['Visual inspection (raw casting)', 'MSS SP-55', 'Surface defects level Q1', 'H', '-', '-', '✓'],
+      ['Dimensional inspection', 'API 6D / drawings', '±0.5% face-to-face', 'H', 'W', '-', '✓'],
+      ['NDE — DP test', 'ASME V Art. 6', 'No relevant indications', 'H', 'W', 'R', '✓'],
+      ['Hydrostatic shell test', 'API 598 / API 6D', '1.5× rated press., 3 min, no leak', 'H', 'H', 'W', '✓'],
+      ['Hydrostatic seat test', 'API 598', 'No leak across seat', 'H', 'H', 'W', '✓'],
+      ['Pneumatic seat test', 'API 598', '6 bar, no bubbles', 'H', 'W', '-', '✓'],
+      ['Functional test (cycling)', 'Internal proc.', '5 cycles open/close', 'H', 'W', '-', '✓'],
+      ['Final visual + marking', 'MSS SP-25', 'Per drawing', 'H', '-', '-', '✓'],
+      ['Painting / coating', 'NORSOK M-501', 'DFT per spec, adhesion', 'H', 'W', '-', '✓'],
+      ['Packing inspection', 'Internal proc.', 'No damage, dry', 'H', 'W', '-', '-'],
+      ['Final release', '-', 'CoC + 3.1 + ITP signed', 'H', 'H', 'H', '✓']
+    ],
+    'BFV': [
+      ['Material identification', 'EN 10204 3.1', 'PMI body + disc + stem', 'H', 'W', 'W', '✓'],
+      ['Visual + dimensional', 'API 609', 'Per drawing', 'H', 'W', '-', '✓'],
+      ['NDE on disc', 'ASME V', 'No relevant indications', 'H', 'W', 'R', '✓'],
+      ['Hydrostatic shell test', 'API 598', '1.5× rated, 3 min', 'H', 'H', 'W', '✓'],
+      ['Seat leakage test', 'API 598 / MSS SP-61', 'Class VI bubble test', 'H', 'H', 'W', '✓'],
+      ['Functional test (cycling)', 'Internal', '5 cycles', 'H', 'W', '-', '✓'],
+      ['Coating / painting', 'NORSOK M-501', 'Per spec', 'H', 'W', '-', '✓'],
+      ['Final release', '-', 'CoC + ITP', 'H', 'H', 'H', '✓']
+    ],
+    'CTV': [
+      ['Material identification', 'EN 10204 3.1', 'PMI body, plug, cage, stem', 'H', 'W', 'W', '✓'],
+      ['Dimensional', 'IEC 60534-3', 'Per drawing', 'H', 'W', '-', '✓'],
+      ['NDE plug + trim', 'ASME V', 'No indications', 'H', 'W', 'R', '✓'],
+      ['Hydrostatic shell test', 'IEC 60534-4', '1.5× rated, 3 min', 'H', 'H', 'W', '✓'],
+      ['Seat leakage test', 'ANSI FCI 70-2', 'Per Class IV/V/VI', 'H', 'H', 'W', '✓'],
+      ['Cv verification (flow test)', 'IEC 60534-2-3', '±5% of declared', 'H', 'H', 'R', '✓'],
+      ['Stroke test', 'Internal', 'Linearity ±2%', 'H', 'W', '-', '✓'],
+      ['Actuator integration test', 'Per actuator spec', '3-15 psi or 4-20 mA', 'H', 'W', '-', '✓'],
+      ['Final calibration', 'Internal', 'Hysteresis < 1%', 'H', 'H', 'W', '✓'],
+      ['Painting + tag plate', 'NORSOK M-501', 'Per spec', 'H', 'W', '-', '✓'],
+      ['Final release', '-', 'CoC + 3.1 + Cv cert', 'H', 'H', 'H', '✓']
+    ],
+    'AV': [
+      ['Valve qualification (per BV/BFV ITP)', 'API 598/609', 'See valve ITP', 'H', 'H', 'W', '✓'],
+      ['Actuator factory test', 'EN 15714-3', 'Torque @ rated press.', 'H', 'W', '-', '✓'],
+      ['Mounting kit dimensional', 'ISO 5211', 'Per drawing', 'H', '-', '-', '✓'],
+      ['Mounted assembly cycling', 'Internal', '5 cycles, time stroke', 'H', 'H', 'W', '✓'],
+      ['Solenoid + accessories test', 'NAMUR + ATEX', 'Per spec', 'H', 'W', '-', '✓'],
+      ['SIL test (if SIL2/3)', 'IEC 61508', 'PFD < required', 'H', 'H', 'W', '✓'],
+      ['Final integrated FAT', 'Internal', 'Open/close timing OK', 'H', 'H', 'H', '✓'],
+      ['Marking + tag plates', 'MSS SP-25', 'Per drawing', 'H', '-', '-', '✓'],
+      ['Final release', '-', 'Full FAT report', 'H', 'H', 'H', '✓']
+    ]
+  };
+  
+  // Default tests for other families
+  const defaultTests = [
+    ['Material identification', 'EN 10204 3.1', 'PMI on main components', 'H', 'W', '-', '✓'],
+    ['Visual + dimensional', 'Per drawing', 'No defects', 'H', 'W', '-', '✓'],
+    ['Hydrostatic shell test', 'API 598', '1.5× rated, 3 min', 'H', 'H', 'W', '✓'],
+    ['Seat / closure test', 'API 598', 'No visible leak', 'H', 'W', '-', '✓'],
+    ['Functional test', 'Internal', 'As applicable', 'H', 'W', '-', '✓'],
+    ['Painting', 'Per spec', 'DFT OK', 'H', '-', '-', '✓'],
+    ['Final release', '-', 'CoC + 3.1', 'H', 'H', 'H', '✓']
+  ];
+  
+  const tests = familyTests[selectedFamily.code] || defaultTests;
+  
+  doc.setFontSize(7);
+  doc.setTextColor(30, 29, 27);
+  doc.setFont('helvetica', 'normal');
+  
+  tests.forEach((row, idx) => {
+    if (y > 270) { doc.addPage(); pdfHeader(doc, 'INSPECTION & TEST PLAN (cont\'d)'); y = 32; }
+    
+    if (idx % 2 === 0) {
+      doc.setFillColor(248, 248, 246);
+      doc.rect(14, y, 184, 8, 'F');
+    }
+    
+    doc.setTextColor(120, 120, 120);
+    doc.text(String(idx + 1), 14 + 4, y + 5, {align: 'center'});
+    doc.setTextColor(30, 29, 27);
+    
+    // Activity (truncate if too long)
+    const actLines = doc.splitTextToSize(row[0], 60);
+    doc.text(actLines[0], 22 + 1, y + 5);
+    
+    // Standard
+    const stdLines = doc.splitTextToSize(row[1], 40);
+    doc.text(stdLines[0], 84 + 1, y + 5);
+    
+    // Acceptance
+    const accLines = doc.splitTextToSize(row[2], 28);
+    doc.setFontSize(6.5);
+    doc.text(accLines[0], 126 + 1, y + 5);
+    if (accLines[1]) doc.text(accLines[1], 126 + 1, y + 7.5);
+    doc.setFontSize(7);
+    
+    // Witnesses
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(13, 31, 60);
+    doc.text(row[3], 156 + 5, y + 5, {align: 'center'});
+    doc.setTextColor(120, 120, 120);
+    doc.text(row[4], 166 + 7, y + 5, {align: 'center'});
+    doc.text(row[5], 180 + 5, y + 5, {align: 'center'});
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(30, 29, 27);
+    doc.text(row[6], 190 + 4, y + 5, {align: 'center'});
+    
+    y += 8;
+  });
+  
+  y += 8;
+  
+  // Signatures
+  doc.setFontSize(8);
+  doc.setTextColor(13, 31, 60);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Approval signatures', 14, y);
+  doc.setDrawColor(200, 125, 42);
+  doc.line(14, y + 1.5, 60, y + 1.5);
+  y += 8;
+  
+  const sigBlocks = [
+    {label: 'PREPARED BY (MFG QC)', name: 'Magvalves Quality'},
+    {label: 'REVIEWED BY (CUSTOMER)', name: '_________________'},
+    {label: 'APPROVED BY (TPI)', name: '_________________'}
+  ];
+  
+  sigBlocks.forEach((sb, i) => {
+    const x = 14 + i * 62;
+    doc.setFontSize(7);
+    doc.setTextColor(120, 120, 120);
+    doc.setFont('helvetica', 'normal');
+    doc.text(sb.label, x, y);
+    doc.setDrawColor(200, 200, 200);
+    doc.rect(x, y + 2, 58, 22);
+    doc.setFontSize(7);
+    doc.text('Name:', x + 2, y + 26);
+    doc.setTextColor(30, 29, 27);
+    doc.text(sb.name, x + 14, y + 26);
+    doc.setTextColor(120, 120, 120);
+    doc.text('Date:', x + 2, y + 30);
+  });
+  
+  pdfFooter(doc);
+  doc.save(`${code}-ITP.pdf`);
+}
+
+// Init
+renderFamilies();
+updateCartCount();
+</script>
+</body>
+</html>
